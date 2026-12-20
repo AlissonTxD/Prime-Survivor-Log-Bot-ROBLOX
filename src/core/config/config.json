@@ -1,0 +1,13 @@
+{
+    "webhook": "your hook",
+    "identifier": "your_server",
+    "resolution": {
+        "2560x1440": [
+            1016,
+            266,
+            1520,
+            583
+        ]
+    },
+    "last_resolution": "2560x1440"
+}
