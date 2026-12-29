@@ -1,5 +1,5 @@
 {
-    "webhook": "your hook",
+    "webhook": "https://discord.com/api/webhooks/1552063853188092014/j-nRLfL2-m1b_GqUrNXGDM57q6Ir7-4-Has01da64s7bRGM62Q-fA2M7oTHmsCLgKNLA",
     "identifier": "ARK MINECRAFT",
     "resolution": {
         "1920x1080": [
@@ -13,7 +13,13 @@
             157,
             2415,
             350
+        ],
+        "2560x1440": [
+            1760,
+            215,
+            2407,
+            410
         ]
     },
-    "last_resolution": "2560x1080"
+    "last_resolution": "2560x1440"
 }

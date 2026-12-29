@@ -1,4 +1,7 @@
+"""Model that sends log alerts to a Discord webhook."""
+
 import base64
+import json
 import logging
 from pathlib import Path
 
@@ -6,8 +9,13 @@ import requests
 
 from .base_model import BaseModel
 
+REQUEST_TIMEOUT_SECONDS = 15
+DISCORD_CONTENT_LIMIT = 2000
+
 
 class DiscordModel(BaseModel):
+    """Configure a Discord webhook and send messages through it."""
+
     def __init__(self, webhook_url):
         super().__init__()
         project_path = Path(__file__).resolve().parents[2]
@@ -15,59 +23,61 @@ class DiscordModel(BaseModel):
         self.webhook_name = "Prime Survivor Log Bot"
         self.avatar_path = project_path / "assets" / "log_bot_logo.png"
 
-    def config_webhook_profile(self):
+    def config_webhook_profile(self) -> bool:
+        """Set the webhook name and avatar."""
         try:
-            with open(self.avatar_path, "rb") as file:
-                image = file.read()
-
-            image_base64 = base64.b64encode(image).decode("utf-8")
+            image_base64 = base64.b64encode(self.avatar_path.read_bytes()).decode()
 
             response = requests.patch(
                 self.webhook_url,
                 json={
                     "name": self.webhook_name,
-                    "avatar": (f"data:image/png;base64,{image_base64}"),
+                    "avatar": f"data:image/png;base64,{image_base64}",
                 },
+                timeout=REQUEST_TIMEOUT_SECONDS,
             )
-
             response.raise_for_status()
 
-            self.log("Perfil do webhook configurado.")
-
+            self.log("Webhook profile configured.")
             return True
 
-        except Exception as e:  # noqa: BLE001
-            logging.error(  # noqa: LOG015
-                f"Erro ao configurar webhook: {e}"
-            )
+        except (OSError, requests.RequestException) as error:
+            logging.error(f"Failed to configure webhook: {error}")  # noqa: LOG015
             return False
 
-    def send_msg(self, text, identifier):
+    def send_msg(self, text, identifier) -> bool:
+        """
+        Send the alert text with the log image in a single message.
+
+        If the image cannot be read, the text is still sent.
+        """
+        content = f"# server: {identifier}: {text}"[:DISCORD_CONTENT_LIMIT]
+
         try:
-            response = requests.post(
-                self.webhook_url,
-                json={"content": f"# server: {identifier}: {text}"},
-            )
+            try:
+                image = Path(self.main_image_path).read_bytes()
+            except OSError as error:
+                logging.error(f"Failed to read log image: {error}")  # noqa: LOG015
+                image = None
 
-            response.raise_for_status()
-
-            self.log("Mensagem enviada para o Discord.")
-
-            # Envia a imagem do log
-            with open(self.main_image_path, "rb") as image:
+            if image is None:
                 response = requests.post(
                     self.webhook_url,
-                    files={"file": ("main_image.png", image, "image/png")},
+                    json={"content": content},
+                    timeout=REQUEST_TIMEOUT_SECONDS,
                 )
-
+            else:
+                response = requests.post(
+                    self.webhook_url,
+                    data={"payload_json": json.dumps({"content": content})},
+                    files={"files[0]": ("main_image.png", image, "image/png")},
+                    timeout=REQUEST_TIMEOUT_SECONDS,
+                )
             response.raise_for_status()
 
-            self.log("Imagem enviada para o Discord.")
-
+            self.log("Message sent to Discord.")
             return True
 
-        except Exception as e:  # noqa: BLE001
-            logging.error(  # noqa: LOG015
-                f"Erro ao enviar mensagem para o Discord: {e}"
-            )
+        except requests.RequestException as error:
+            logging.error(f"Failed to send message to Discord: {error}")  # noqa: LOG015
             return False

@@ -41,7 +41,7 @@ class LogBotView(QMainWindow):
         self.ui.btn_start.setDisabled(True)
         self.ui.btn_stop.setDisabled(False)
 
-        self.log_bot_vm.start_log_bot(coords, webhook, identifier)
+        self.log_bot_vm.start_log_bot(coords, webhook, identifier, self.ui.check_test.isChecked())
 
     def stop_log_bot(self):
         self.log_bot_vm.stop_log_bot()

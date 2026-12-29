@@ -19,6 +19,10 @@ LOG_KEY = "l"
 LOG_CLOSE_DELAY_SECONDS = 1
 LOG_LOAD_DELAY_SECONDS = 3
 
+FOOD_INTERVAL_SECONDS = 10 * 60
+FOOD_KEYS = ("zero", "nine")
+FOOD_KEY_DELAY_SECONDS = 1
+
 # Time without new events before the alert level goes back to zero
 ALERT_RESET_SECONDS = 10 * 60
 HERE_THRESHOLD = 3
@@ -45,16 +49,21 @@ class LogBotViewModel:
         self.event_counter = 0
         self.last_event_time = 0.0
         self.events: set[str] = set()
-        self.testmode = None
+        self.testmode = False
 
         self.stop_event = threading.Event()
         self.log_bot_thread = None
+        self.food_thread = None
+        # Stops both threads from sending keys at the same time
+        self.input_lock = threading.Lock()
 
-    def start_log_bot(self, cutcoords, api, identifier):
+    def start_log_bot(self, cutcoords, api, identifier, test_mode: bool = False):
         """Start monitoring, unless it is already running."""
         running = self.log_bot_thread and self.log_bot_thread.is_alive()
         if running and not self.stop_event.is_set():
             return
+
+        self.testmode = test_mode
 
         # A new event per run, so an old thread can never be revived
         self.stop_event = threading.Event()
@@ -63,16 +72,22 @@ class LogBotViewModel:
             args=(cutcoords, api, identifier, self.stop_event),
             daemon=True,
         )
+        self.food_thread = threading.Thread(
+            target=self.__feed_loop, args=(self.stop_event,), daemon=True
+        )
         self.log_bot_thread.start()
+        self.food_thread.start()
 
     def stop_log_bot(self):
         """Stop monitoring and clear the alert state."""
         print("Stopping Log Bot...")
         self.stop_event.set()
 
-        if self.log_bot_thread is not None:
-            self.log_bot_thread.join(timeout=2)
+        for thread in (self.log_bot_thread, self.food_thread):
+            if thread is not None:
+                thread.join(timeout=2)
         self.log_bot_thread = None
+        self.food_thread = None
 
         self.ctypes_service.stop_sound()
         self.event_counter = 0
@@ -88,7 +103,7 @@ class LogBotViewModel:
 
             try:
                 self.__check_log(coords, identifier, stop_event)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 # Keep monitoring even if one cycle fails
                 traceback.print_exc()
 
@@ -99,8 +114,9 @@ class LogBotViewModel:
 
     def __check_log(self, coords, identifier, stop_event):
         """Run one cycle: refresh, read, validate and notify."""
-        if not self.__refresh_log(stop_event):
-            return
+        with self.input_lock:
+            if not self.__refresh_log(stop_event):
+                return
 
         self.image.generate_image_from_coords(coords)
         text = self.ocr.read_img_ocr()
@@ -111,7 +127,9 @@ class LogBotViewModel:
 
         self.__reset_alert_level_if_quiet()
 
-        if not self.validation.validate_log(text):
+        if self.testmode:
+            self.__notify(text, identifier)
+        elif not self.validation.validate_log(text):
             print("Invalid log")
         elif not self.__register_new_event(text):
             print("Valid log, but not new")
@@ -159,7 +177,27 @@ class LogBotViewModel:
         elif level >= HERE_THRESHOLD:
             text = f"@here {text}"
 
+        if self.testmode:
+            text = f"[TEST {self.event_counter}] {text}"
+
         self.discord.send_msg(text, identifier)
+
+    def __feed_loop(self, stop_event):
+        """Press the food keys periodically until stop_event is set."""
+        while not stop_event.wait(FOOD_INTERVAL_SECONDS):
+            try:
+                self.__feed(stop_event)
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+
+    def __feed(self, stop_event):
+        """Press each food key once."""
+        with self.input_lock:
+            for key in FOOD_KEYS:
+                if stop_event.is_set():
+                    return
+                self.ctypes_service.press(key, hold=0.1)
+                stop_event.wait(FOOD_KEY_DELAY_SECONDS)
 
     def __reset_alert_level_if_quiet(self):
         """Reset the alert level after a period without new events."""
