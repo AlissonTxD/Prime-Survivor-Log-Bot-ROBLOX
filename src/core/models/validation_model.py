@@ -9,7 +9,7 @@ class ValidationModel(BaseModel):
     def validate_log(self, text):
         try:
             match = re.match(
-                r"Day (\d+), (\d{2}:\d{2}:\d{2}): (.*)",
+                r"Day\s+\d+,\s+\d{2}:\d{2}:\d{2}:\s*(.*)",
                 text,
                 flags=re.IGNORECASE
             )
@@ -20,37 +20,50 @@ class ValidationModel(BaseModel):
                 )
                 return False
 
-            message = match.group(3)
-
-            ignore_words = [
-                "Baby",
-                "Juvenile",
-                "decay",
-                "Karkinos"
-            ]
-
+            message = match.group(1).strip()
             message_lower = message.lower()
 
-            # Regra 1
-            is_destroy_or_kill = (
-                "your" in message_lower
-                and (
-                    "destroyed" in message_lower
-                    or "killed" in message_lower
-                )
+            # Eventos de dinos que devem ser ignorados
+            ignore_words = [
+                "baby",
+                "juvenile",
+                "adolescent",
+                "decay",
+                "karkinos",
+                "kairuku",
+                "mantis"
+            ]
+
+            # Regra 1: Kill de jogadores
+            is_player_kill = bool(re.match(r"^kill\b", message, re.IGNORECASE))
+
+            # Regra 2: Perda de tame
+            is_tame_lost = (
+                "tame lost" in message_lower
+                and "killed by" in message_lower
                 and not any(
-                    word.lower() in message_lower
+                    word in message_lower
                     for word in ignore_words
                 )
             )
 
-            # Regra 2
+            # Regra 3: Estruturas destruídas
+            is_destroyed = (
+                "destroyed your" in message_lower
+            )
+
+            # Regra 4: Sensor de inimigos
             is_sensor = (
                 "triggered" in message_lower
                 and "enemy" in message_lower
             )
 
-            if is_destroy_or_kill or is_sensor:
+            if (
+                is_player_kill
+                or is_tame_lost
+                or is_destroyed
+                or is_sensor
+            ):
                 self.log(f"Valid Event: {text}")
                 return True
 
@@ -58,7 +71,5 @@ class ValidationModel(BaseModel):
             return False
 
         except Exception as e:  # noqa: BLE001
-            logging.error(  # noqa: LOG015
-                f"Erro validando log: {e}"
-            )
+            logging.error(f"Erro validando log: {e}")  # noqa: LOG015
             return False

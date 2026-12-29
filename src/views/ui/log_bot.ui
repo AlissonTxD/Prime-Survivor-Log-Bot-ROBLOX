@@ -646,7 +646,7 @@ color: #666666; /* Texto cinza escuro */
           <string notr="true">    color: rgb(255, 137, 1);</string>
          </property>
          <property name="text">
-          <string>Johan is bob</string>
+          <string>Capetão Lulu is bob</string>
          </property>
         </widget>
        </item>
@@ -681,7 +681,7 @@ color: #666666; /* Texto cinza escuro */
           <string notr="true">    color: rgb(255, 137, 1);</string>
          </property>
          <property name="text">
-          <string>krz also is bob</string>
+          <string>Pedro also is bob</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>

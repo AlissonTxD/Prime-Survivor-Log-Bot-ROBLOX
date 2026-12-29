@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'c:\Users\Alisson\Documents\projetos\Prime-Survivor-Log-Bot-2\src\views\ui\log_bot.ui'
+# Form implementation generated from reading ui file 'c:\Users\omiga\Desktop\Projects\Prime-Survivor-Log-Bot-ROBLOX\src\views\ui\log_bot.ui'
 #
 # Created by: PyQt5 UI code generator 5.15.11
 #
@@ -16,7 +16,7 @@ class Ui_MainWindow(object):
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1000, 800)
         icon = QtGui.QIcon()
-        icon.addPixmap(QtGui.QPixmap("c:\\Users\\Alisson\\Documents\\projetos\\Prime-Survivor-Log-Bot-2\\src\\views\\ui\\../../assets/logbot.ico"), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+        icon.addPixmap(QtGui.QPixmap("c:\\Users\\omiga\\Desktop\\Projects\\Prime-Survivor-Log-Bot-ROBLOX\\src\\views\\ui\\../../assets/logbot.ico"), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         MainWindow.setWindowIcon(icon)
         MainWindow.setStyleSheet("background-color: rgb(255, 137, 1);")
         self.centralwidget = QtWidgets.QWidget(MainWindow)
@@ -67,7 +67,7 @@ class Ui_MainWindow(object):
         self.label_2.setAutoFillBackground(False)
         self.label_2.setStyleSheet("")
         self.label_2.setText("")
-        self.label_2.setPixmap(QtGui.QPixmap("c:\\Users\\Alisson\\Documents\\projetos\\Prime-Survivor-Log-Bot-2\\src\\views\\ui\\../../assets/log_bot_logo.png"))
+        self.label_2.setPixmap(QtGui.QPixmap("c:\\Users\\omiga\\Desktop\\Projects\\Prime-Survivor-Log-Bot-ROBLOX\\src\\views\\ui\\../../assets/log_bot_logo.png"))
         self.label_2.setScaledContents(True)
         self.label_2.setAlignment(QtCore.Qt.AlignCenter)
         self.label_2.setWordWrap(False)
@@ -345,7 +345,7 @@ class Ui_MainWindow(object):
         self.small_logo_label.setMinimumSize(QtCore.QSize(50, 50))
         self.small_logo_label.setMaximumSize(QtCore.QSize(50, 50))
         self.small_logo_label.setText("")
-        self.small_logo_label.setPixmap(QtGui.QPixmap("c:\\Users\\Alisson\\Documents\\projetos\\Prime-Survivor-Log-Bot-2\\src\\views\\ui\\../../assets/ps_small_logo.png"))
+        self.small_logo_label.setPixmap(QtGui.QPixmap("c:\\Users\\omiga\\Desktop\\Projects\\Prime-Survivor-Log-Bot-ROBLOX\\src\\views\\ui\\../../assets/ps_small_logo.png"))
         self.small_logo_label.setScaledContents(True)
         self.small_logo_label.setObjectName("small_logo_label")
         self.horizontalLayout_4.addWidget(self.small_logo_label)
@@ -372,5 +372,5 @@ class Ui_MainWindow(object):
 "When activated, the bot will send events even without actual validation."))
         self.check_test.setText(_translate("MainWindow", "Test Mode"))
         self.btn_stop.setText(_translate("MainWindow", "Stop"))
-        self.label_5.setText(_translate("MainWindow", "Johan is bob"))
-        self.label_6.setText(_translate("MainWindow", "krz also is bob"))
+        self.label_5.setText(_translate("MainWindow", "Capetão Lulu is bob"))
+        self.label_6.setText(_translate("MainWindow", "Pedro also is bob"))
