@@ -15,7 +15,7 @@ from src.core.services.ctypes_services import CtypesServices
 # Time from the start of one check to the start of the next
 CHECK_INTERVAL_SECONDS = 7
 
-LOG_KEY = "zero"
+LOG_KEY = "l"
 LOG_CLOSE_DELAY_SECONDS = 1
 LOG_LOAD_DELAY_SECONDS = 3
 
