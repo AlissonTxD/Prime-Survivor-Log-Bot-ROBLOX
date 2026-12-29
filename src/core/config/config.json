@@ -1,6 +1,6 @@
 {
-    "webhook": "https://discord.com/api/webhooks/1552063853188092014/j-nRLfL2-m1b_GqUrNXGDM57q6Ir7-4-Has01da64s7bRGM62Q-fA2M7oTHmsCLgKNLA",
-    "identifier": "ARK MINECRAFT",
+    "webhook": "your webhook here",
+    "identifier": "your identifier here",
     "resolution": {
         "1920x1080": [
             1320,

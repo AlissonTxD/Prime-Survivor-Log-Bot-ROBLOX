@@ -3,6 +3,7 @@
 import re
 import threading
 import traceback
+from pathlib import Path
 from time import monotonic
 
 from src.core.config.config_controller import ConfigController
@@ -28,7 +29,8 @@ ALERT_RESET_SECONDS = 10 * 60
 HERE_THRESHOLD = 3
 EVERYONE_THRESHOLD = 5
 
-ALARM_PATH = "src/assets/alarm.wav"
+# Resolved from this file, so it also works inside the PyInstaller executable
+ALARM_PATH = Path(__file__).resolve().parents[2] / "assets" / "alarm.wav"
 EVENT_PATTERN = re.compile(
     r"Day (\d+), (\d{2}:\d{2}:\d{2}): (.*)", flags=re.IGNORECASE
 )
@@ -172,7 +174,7 @@ class LogBotViewModel:
         self.last_event_time = monotonic()
 
         if level >= EVERYONE_THRESHOLD:
-            self.ctypes_service.play_sound(ALARM_PATH)
+            self.__play_alarm()
             text = f"@everyone {text}"
         elif level >= HERE_THRESHOLD:
             text = f"@here {text}"
@@ -181,6 +183,13 @@ class LogBotViewModel:
             text = f"[TEST {self.event_counter}] {text}"
 
         self.discord.send_msg(text, identifier)
+
+    def __play_alarm(self):
+        """Play the alarm without blocking the Discord message if it fails."""
+        try:
+            self.ctypes_service.play_sound(ALARM_PATH)
+        except (OSError, RuntimeError):
+            traceback.print_exc()
 
     def __feed_loop(self, stop_event):
         """Press the food keys periodically until stop_event is set."""
